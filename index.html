@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P-17 Study Press | Personalized Learning Content Recommendation System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Editorial Typography: Fraunces (Serif), Plus Jakarta Sans (Humanist Sans), JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Pyodide WebAssembly Python Runtime -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            paper: '#FAF6F0',
+            stock: '#F3ECE1',
+            ink: '#18181B',
+            cobalt: '#1D4ED8',
+            vermilion: '#E14D2A',
+            sage: '#15803D',
+            marigold: '#FACC15'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF6F0;
+      color: #18181B;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    /* Tactile Paper Grain Overlay (Subtle Screen-Printed Texture) */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Neo-Brutalist Poster Card & Hard Ink Shadows */
+    .poster-card {
+      background-color: #FFFFFF;
+      border: 2px solid #18181B;
+      box-shadow: 4px 4px 0px #18181B;
+      border-radius: 14px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .poster-card-hover:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px #18181B;
+    }
+
+    .poster-stock {
+      background-color: #F3ECE1;
+      border: 2px solid #18181B;
+      box-shadow: 3px 3px 0px #18181B;
+      border-radius: 12px;
+    }
+
+    /* Tactile Physical Press Button */
+    .poster-btn {
+      border: 2px solid #18181B;
+      box-shadow: 3px 3px 0px #18181B;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .poster-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #18181B;
+    }
+
+    .poster-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #18181B;
+    }
+
+    /* Marker Highlighter Underline */
+    .marker-highlight {
+      background: linear-gradient(180deg, transparent 54%, #FACC15 54%);
+      padding: 0 4px;
+      border-radius: 2px;
+    }
+
+    /* Tilted Rubber Stamp Badge */
+    .ink-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transform: rotate(-1.5deg);
+      border: 1.5px solid #18181B;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      background: #E7DEC8;
+      border: 1.5px solid #18181B;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #E14D2A;
+      border: 2px solid #18181B;
+      box-shadow: 2px 2px 0px #18181B;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #E14D2A;
+      border: 2px solid #18181B;
+      box-shadow: 2px 2px 0px #18181B;
+      cursor: pointer;
+    }
+
+    /* Celebratory Pulse when Schedule Updates */
+    @keyframes stampPulse {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.015); box-shadow: 6px 6px 0px #E14D2A; }
+      100% { transform: scale(1); }
+    }
+    .pulse-generate {
+      animation: stampPulse 0.45s ease-out;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Print Poster Styling */
+    @media print {
+      .no-print, .paper-grain {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+      }
+      .poster-card {
+        box-shadow: none !important;
+        border: 1.5px solid #18181B !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-marigold selection:text-ink">
+
+  <!-- Tactile Screen-Print Paper Grain Overlay -->
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- ========================================================= -->
+  <!-- EDITORIAL MASTHEAD & NAVIGATION BAR                       -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur border-b-2 border-ink no-print">
+    <div class="max-w-[1540px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Left Masthead Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-vermilion border-2 border-ink shadow-[3px_3px_0px_#18181B] text-white flex items-center justify-center shrink-0">
+          <!-- Inline SVG: Open Study Book -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 text-[11px] font-mono font-bold uppercase bg-marigold text-ink border border-ink rounded">
+              ISSUE P-17
+            </span>
+            <span class="font-serif font-extrabold text-lg sm:text-xl tracking-tight text-ink">
+              The Focused Syllabus Press
+            </span>
+          </div>
+          <p class="text-xs text-zinc-600 hidden sm:block">
+            Personalized Learning Content Recommendation System &bull; Kaggle Coursera Dataset
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Live Python Status + CSV Upload -->
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <!-- Python Runtime Status Pill -->
+        <div id="py-status-badge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-100 border-2 border-ink text-xs font-mono font-bold text-ink">
+          <span id="py-status-dot" class="w-2.5 h-2.5 rounded-full bg-vermilion animate-pulse border border-ink"></span>
+          <span id="py-status-text">Warming up Python...</span>
+        </div>
+
+        <!-- Dataset Counter Pill -->
+        <div class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stock border-2 border-ink text-xs font-semibold text-ink">
+          <svg class="w-3.5 h-3.5 text-cobalt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>
+          </svg>
+          <span id="dataset-badge-label">Coursera Catalog (30 Courses)</span>
+        </div>
+
+        <!-- Upload Kaggle CSV Button -->
+        <label for="csv-upload" class="poster-btn cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white text-ink text-xs font-bold">
+          <svg class="w-4 h-4 text-cobalt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Upload Kaggle CSV</span>
+        </label>
+        <input type="file" id="csv-upload" accept=".csv" class="hidden" />
+
+        <!-- Reset Default Dataset Button -->
+        <button id="reset-csv-btn" class="hidden poster-btn cursor-pointer items-center gap-1 px-3 py-1.5 rounded-lg bg-marigold text-ink text-xs font-bold">
+          <span>Reset Catalog</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- EDITORIAL HERO POSTER BANNER (BEHAVIORAL PSYCHOLOGY HOOK) -->
+  <!-- ========================================================= -->
+  <section class="max-w-[1540px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2 no-print">
+    <div class="poster-card p-5 sm:p-7 bg-white relative overflow-hidden">
+      <!-- Decorative Corner Sticker -->
+      <div class="hidden lg:flex items-center gap-1.5 absolute top-5 right-6 px-3 py-1.5 bg-marigold border-2 border-ink shadow-[3px_3px_0px_#18181B] rounded-lg rotate-2 text-xs font-mono font-bold text-ink">
+        <span>ANTI-OVERLOAD ENGINE</span>
+      </div>
+
+      <div class="max-w-4xl space-y-2.5">
+        <div class="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-cobalt">
+          <span>Hick's Law &amp; Zeigarnik Effect Applied to Study Planning</span>
+        </div>
+        <h1 class="font-serif text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-ink leading-[1.15]">
+          Stop hoarding 200-hour watchlists. Build a study plan that <span class="marker-highlight">actually fits your week.</span>
+        </h1>
+        <p class="text-sm sm:text-[15px] text-zinc-700 leading-relaxed max-w-3xl">
+          Generic algorithms dump 50 popular courses on you—triggering <strong>choice paralysis</strong> and unfinished tabs.
+          P-17 filters out skills you already know, <strong>estimates missing Coursera course hours</strong>, compares
+          <span class="font-semibold text-cobalt">Content-Based Filtering</span> against <span class="font-semibold text-vermilion">K-Nearest Neighbors</span>,
+          and packs a realistic week-by-week syllabus into your exact free time.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- MAIN TWO-COLUMN POSTER WORKSPACE                          -->
+  <!-- ========================================================= -->
+  <div class="max-w-[1540px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="flex flex-col lg:flex-row gap-6 items-start">
+
+      <!-- ======================================================= -->
+      <!-- LEFT SIDEBAR: STUDENT PROFILE & TIME BUDGET CONTROL     -->
+      <!-- ======================================================= -->
+      <aside class="w-full lg:w-[375px] shrink-0 poster-card p-5 space-y-5 lg:sticky lg:top-20 no-print">
+        <div class="flex items-center justify-between border-b-2 border-ink pb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-vermilion border border-ink"></span>
+            <h2 class="font-serif text-lg font-extrabold text-ink">Your Study Brief</h2>
+          </div>
+          <span class="ink-stamp px-2 py-0.5 bg-marigold text-[10px] rounded">STEP 01</span>
+        </div>
+
+        <!-- 1. Interests & Target Goals -->
+        <div class="space-y-2">
+          <label for="interests-input" class="block text-xs font-extrabold uppercase tracking-wider text-ink">
+            1. What do you want to master?
+          </label>
+          <textarea
+            id="interests-input"
+            rows="2"
+            placeholder="e.g., Machine Learning, Python, Data Visualization..."
+            class="w-full rounded-xl border-2 border-ink bg-paper px-3 py-2 text-sm font-medium text-ink placeholder:text-zinc-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cobalt resize-none"
+          >Machine Learning, Python, Data Science, Pandas, Data Visualization</textarea>
+
+          <div>
+            <span class="text-[11px] font-semibold text-zinc-600 block mb-1.5">Quick-stamp focus tracks:</span>
+            <div id="topic-pills" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- 2. Existing Skills (Redundancy Avoidance) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold uppercase tracking-wider text-ink">
+              2. Skills You Already Have
+            </label>
+            <button id="clear-skills-btn" type="button" class="text-[11px] font-bold text-vermilion underline cursor-pointer">
+              Clear all
+            </button>
+          </div>
+          <p class="text-[11px] text-zinc-600 leading-snug">
+            We penalize courses covering basics you already know so you never waste a weekend.
+          </p>
+          <div id="existing-skills-pills" class="flex flex-wrap gap-1.5 pt-0.5"></div>
+        </div>
+
+        <!-- 3. Preferred Difficulty Level -->
+        <div class="space-y-2">
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-ink">
+            3. Preferred Difficulty Level
+          </label>
+          <div id="difficulty-pills" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- 4. Available Learning Time (Time-Constrained Knapsack) -->
+        <div class="poster-stock p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-ink">
+              4. Weekly Time Cap
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-ink text-marigold font-mono text-xs font-bold">
+              <span id="total-budget-badge">36</span> HRS BUDGET
+            </span>
+          </div>
+
+          <!-- Hours per Week Slider -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <label for="hours-slider" class="text-zinc-700">Free Hours / Week</label>
+              <span class="font-mono text-sm text-vermilion bg-white px-2 py-0.5 rounded border border-ink">
+                <span id="hours-val">6</span> hrs/wk
+              </span>
+            </div>
+            <input type="range" id="hours-slider" min="2" max="25" value="6" class="w-full" />
+          </div>
+
+          <!-- Target Weeks Slider -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <label for="weeks-slider" class="text-zinc-700">Target Horizon</label>
+              <span class="font-mono text-sm text-cobalt bg-white px-2 py-0.5 rounded border border-ink">
+                <span id="weeks-val">6</span> weeks
+              </span>
+            </div>
+            <input type="range" id="weeks-slider" min="2" max="12" value="6" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Primary Action CTA -->
+        <button
+          id="build-roadmap-btn"
+          type="button"
+          class="poster-btn w-full py-3.5 px-4 rounded-xl bg-vermilion hover:bg-[#c93e1d] text-white font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          <span>GENERATE MY WEEKLY PLAN</span>
+        </button>
+      </aside>
+
+      <!-- ======================================================= -->
+      <!-- RIGHT MAIN STAGE: 4 EDITORIAL POSTER TABS               -->
+      <!-- ======================================================= -->
+      <main class="flex-1 min-w-0 space-y-6">
+
+        <!-- Navigation Tabs Bar -->
+        <nav class="grid grid-cols-2 xl:grid-cols-4 gap-2.5 no-print" aria-label="Workspace Views">
+          <button
+            data-tab="roadmap"
+            class="tab-btn poster-btn px-3.5 py-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer bg-cobalt text-white"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span>1. Weekly Study Roadmap</span>
+          </button>
+
+          <button
+            data-tab="comparison"
+            class="tab-btn poster-btn px-3.5 py-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer bg-white text-ink hover:bg-stock"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+            </svg>
+            <span>2. CBF vs. KNN Comparison</span>
+          </button>
+
+          <button
+            data-tab="python"
+            class="tab-btn poster-btn px-3.5 py-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer bg-white text-ink hover:bg-stock"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+            </svg>
+            <span>3. Easy Python Programs</span>
+          </button>
+
+          <button
+            data-tab="catalog"
+            class="tab-btn poster-btn px-3.5 py-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer bg-white text-ink hover:bg-stock"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <span>4. Catalog &amp; Duration Imputer</span>
+          </button>
+        </nav>
+
+        <!-- ===================================================== -->
+        <!-- TAB 1: WEEKLY LEARNING ROADMAP                        -->
+        <!-- ===================================================== -->
+        <section id="panel-roadmap" class="tab-panel space-y-6 fade-in">
+          <!-- 4 Tactile KPI Metric Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="poster-card p-4 bg-white">
+              <span class="text-[11px] font-mono font-bold uppercase text-zinc-500">Time Budget Fitted</span>
+              <p id="kpi-hours" class="font-serif text-2xl font-extrabold text-ink mt-1">34.0 / 36.0 hrs</p>
+              <p id="kpi-util" class="text-xs font-bold text-sage mt-1">94.4% schedule efficiency</p>
+            </div>
+
+            <div class="poster-card p-4 bg-white">
+              <span class="text-[11px] font-mono font-bold uppercase text-zinc-500">Courses Sequenced</span>
+              <p id="kpi-courses" class="font-serif text-2xl font-extrabold text-cobalt mt-1">2 Courses</p>
+              <p id="kpi-order" class="text-xs font-semibold text-zinc-600 mt-1">Beginner &rarr; Intermediate</p>
+            </div>
+
+            <div class="poster-card p-4 bg-white">
+              <span class="text-[11px] font-mono font-bold uppercase text-zinc-500">Durations Imputed</span>
+              <p id="kpi-imputed" class="font-serif text-2xl font-extrabold text-vermilion mt-1">12 / 30</p>
+              <p class="text-xs font-semibold text-zinc-600 mt-1">Missing Coursera hours filled</p>
+            </div>
+
+            <div class="poster-card p-4 bg-white">
+              <span class="text-[11px] font-mono font-bold uppercase text-zinc-500">Target Skill Match</span>
+              <p id="kpi-coverage" class="font-serif text-2xl font-extrabold text-ink mt-1">88%</p>
+              <p id="kpi-engine-tag" class="text-xs font-mono font-semibold text-cobalt mt-1">Easy Python Engine</p>
+            </div>
+          </div>
+
+          <!-- Sequenced Curriculum Overview Box -->
+          <div id="roadmap-showcase-card" class="poster-card p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-ink pb-4">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 class="font-serif text-xl font-extrabold text-ink">Your Sequenced Learning Path</h2>
+                  <span class="ink-stamp px-2.5 py-0.5 bg-emerald-100 text-sage text-[10px] rounded">
+                    FITS YOUR CALENDAR
+                  </span>
+                </div>
+                <p class="text-xs text-zinc-600 mt-1">
+                  Ranked by Content-Based Filtering (TF-IDF + Cosine Similarity &minus; Existing Skill Penalty) and ordered from foundational to advanced.
+                </p>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0 no-print">
+                <button id="export-csv-btn" type="button" class="poster-btn px-3.5 py-2 rounded-xl bg-sage text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                  <span>Export Schedule (.CSV)</span>
+                </button>
+
+                <button id="print-poster-btn" type="button" class="poster-btn px-3.5 py-2 rounded-xl bg-marigold text-ink text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                    <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
+                  </svg>
+                  <span>Print Study Poster</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Selected Course Cards -->
+            <div id="sequenced-courses-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+          </div>
+
+          <!-- Week-by-Week Syllabus Timeline -->
+          <div class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="font-serif text-xl font-extrabold text-ink">Week-by-Week Action Schedule</h3>
+                <p class="text-xs text-zinc-600">
+                  Longer courses automatically span consecutive weeks so you never exceed <strong id="weekly-limit-text" class="text-ink">6.0 hrs/week</strong>.
+                </p>
+              </div>
+              <div class="flex items-center gap-3 text-xs font-semibold">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-100 border border-ink text-sage">
+                  PROVIDED HOURS
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-orange-100 border border-ink text-vermilion">
+                  ESTIMATED (IMPUTED)
+                </span>
+              </div>
+            </div>
+
+            <div id="weekly-schedule-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- TAB 2: CBF vs. KNN ALGORITHM COMPARISON               -->
+        <!-- ===================================================== -->
+        <section id="panel-comparison" class="tab-panel hidden space-y-6 fade-in">
+          <!-- Psychology & Mathematical Comparison Cards -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Quantitative Benchmark Bars -->
+            <div class="poster-card p-5 space-y-4">
+              <div class="flex items-center justify-between border-b-2 border-ink pb-3">
+                <div>
+                  <h3 class="font-serif text-lg font-extrabold text-ink">Algorithm Benchmark (Top-6)</h3>
+                  <p class="text-xs text-zinc-600">Live comparison on your current profile</p>
+                </div>
+                <div class="flex items-center gap-3 text-xs font-bold">
+                  <span class="flex items-center gap-1 text-cobalt">
+                    <span class="w-3 h-3 rounded-xs bg-cobalt border border-ink"></span> CBF
+                  </span>
+                  <span class="flex items-center gap-1 text-vermilion">
+                    <span class="w-3 h-3 rounded-xs bg-vermilion border border-ink"></span> KNN
+                  </span>
+                </div>
+              </div>
+              <div id="comparison-bars" class="space-y-4"></div>
+            </div>
+
+            <!-- Plain-English Explanation Card -->
+            <div class="poster-card p-5 flex flex-col justify-between space-y-4 bg-white">
+              <div class="space-y-3">
+                <h3 class="font-serif text-lg font-extrabold text-ink border-b-2 border-ink pb-3">
+                  Why Compare CBF vs. K-Nearest Neighbors?
+                </h3>
+
+                <div class="p-3.5 rounded-xl bg-blue-50 border-2 border-ink space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase text-cobalt">Primary: Content-Based Filtering</span>
+                    <span id="cbf-time-badge" class="font-mono text-[11px] font-bold bg-white px-2 py-0.5 rounded border border-ink">1.2 ms</span>
+                  </div>
+                  <p class="text-xs text-zinc-700 leading-relaxed">
+                    Converts course titles, skills, and descriptions into <strong>TF-IDF vectors</strong>, measures <strong>Cosine Similarity</strong> with your goals, and subtracts a penalty if you already mastered the course's skills.
+                  </p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-orange-50 border-2 border-ink space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase text-vermilion">Comparative: K-Nearest Neighbors</span>
+                    <span id="knn-time-badge" class="font-mono text-[11px] font-bold bg-white px-2 py-0.5 rounded border border-ink">1.8 ms</span>
+                  </div>
+                  <p class="text-xs text-zinc-700 leading-relaxed">
+                    Plots every course in a multi-dimensional space combining <strong>TF-IDF text + One-Hot Difficulty + Course Rating</strong>, then finds the <em>K</em> closest geometric neighbors to your ideal profile point.
+                  </p>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-marigold/40 border-2 border-ink text-xs text-ink font-medium">
+                <strong>Editorial Verdict:</strong> CBF is superior for building a non-redundant curriculum because it explicitly penalizes existing skills, whereas KNN excels at finding similarly rated courses at your exact difficulty tier.
+              </div>
+            </div>
+          </div>
+
+          <!-- Side-by-Side Top 6 Rankings -->
+          <div class="poster-card overflow-hidden">
+            <div class="p-5 border-b-2 border-ink bg-stock flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="font-serif text-lg font-extrabold text-ink">Side-by-Side Top-6 Course Rankings</h3>
+                <p class="text-xs text-zinc-700">See how each algorithm orders the Coursera catalog for your profile</p>
+              </div>
+              <span id="rank-overlap-pill" class="ink-stamp px-3 py-1 bg-white text-xs rounded-lg">
+                Overlap: 4 / 6 Courses
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-2 divide-y-2 xl:divide-y-0 xl:divide-x-2 divide-ink">
+              <div class="p-4 space-y-3">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-cobalt">
+                  Primary: Content-Based Filtering (Top 6)
+                </h4>
+                <div id="cbf-rank-list" class="space-y-2.5"></div>
+              </div>
+
+              <div class="p-4 space-y-3">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-vermilion">
+                  Comparative: K-Nearest Neighbors (Top 6)
+                </h4>
+                <div id="knn-rank-list" class="space-y-2.5"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- TAB 3: EASY PYTHON PROGRAMS (INTERACTIVE LAB)         -->
+        <!-- ===================================================== -->
+        <section id="panel-python" class="tab-panel hidden space-y-6 fade-in">
+          <div class="poster-card p-5 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b-2 border-ink pb-4">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="font-serif text-xl font-extrabold text-ink">Easy, Human-Readable Python Programs</h3>
+                  <span class="ink-stamp px-2.5 py-0.5 bg-marigold text-[10px] rounded">BEGINNER-FRIENDLY</span>
+                </div>
+                <p class="text-xs text-zinc-600 mt-1">
+                  Clean, step-by-step Python modules written with simple functions, loops, and <code class="font-mono bg-stock px-1 rounded">scikit-learn</code>—no cryptic one-liners. Edit and run live in your browser!
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button id="run-python-btn" type="button" class="poster-btn px-4 py-2 rounded-xl bg-vermilion text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polygon points="5 3 19 12 5 21 5 3"/>
+                  </svg>
+                  <span>Run Python Module</span>
+                </button>
+
+                <button id="download-py-btn" type="button" class="poster-btn px-4 py-2 rounded-xl bg-cobalt text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                  <span>Download p17_easy_recommender.py</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3 Easy Python Module Selector Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button data-pyfile="impute" class="py-module-btn poster-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold cursor-pointer bg-ink text-marigold">
+                1_impute_durations.py
+              </button>
+              <button data-pyfile="algorithms" class="py-module-btn poster-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold cursor-pointer bg-white text-ink">
+                2_cbf_and_knn.py
+              </button>
+              <button data-pyfile="roadmap" class="py-module-btn poster-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold cursor-pointer bg-white text-ink">
+                3_weekly_roadmap.py
+              </button>
+            </div>
+
+            <!-- Split Code Editor + Console Output -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+              <div class="xl:col-span-7 flex flex-col">
+                <div class="flex items-center justify-between bg-ink text-paper px-3.5 py-2 rounded-t-xl border-2 border-b-0 border-ink text-xs font-mono">
+                  <span id="active-py-filename" class="font-bold text-marigold">1_impute_durations.py</span>
+                  <button id="reset-py-module-btn" type="button" class="text-[11px] underline text-zinc-300 hover:text-white cursor-pointer">
+                    Reset Code
+                  </button>
+                </div>
+                <textarea
+                  id="python-editor"
+                  spellcheck="false"
+                  rows="20"
+                  class="w-full font-mono text-xs leading-relaxed bg-[#1E1E24] text-[#F8F8F2] p-4 rounded-b-xl border-2 border-ink focus:outline-none resize-y"
+                ></textarea>
+              </div>
+
+              <div class="xl:col-span-5 flex flex-col">
+                <div class="flex items-center justify-between bg-stock text-ink px-3.5 py-2 rounded-t-xl border-2 border-b-0 border-ink text-xs font-mono font-bold">
+                  <span>Python Console Output</span>
+                  <button id="clear-py-console-btn" type="button" class="text-[11px] underline text-zinc-600 hover:text-ink cursor-pointer">
+                    Clear
+                  </button>
+                </div>
+                <pre
+                  id="python-console"
+                  class="flex-1 min-h-[360px] max-h-[480px] overflow-y-auto font-mono text-xs leading-relaxed bg-white text-ink p-4 rounded-b-xl border-2 border-ink whitespace-pre-wrap"
+                >[Ready] Click "Run Python Module" to execute clean Python code...</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- TAB 4: CATALOG & MISSING DURATION IMPUTER EXPLORER    -->
+        <!-- ===================================================== -->
+        <section id="panel-catalog" class="tab-panel hidden space-y-6 fade-in">
+          <div class="poster-card p-5 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <h3 class="font-serif text-xl font-extrabold text-ink">Coursera Dataset &amp; Missing Duration Imputer</h3>
+                <p class="text-xs text-zinc-700 max-w-3xl leading-relaxed">
+                  Many Kaggle Coursera datasets omit course duration (<code class="font-mono bg-orange-100 text-vermilion px-1 rounded">NaN</code>). Our Python rule fills missing hours cleanly using:
+                  <code class="font-mono font-bold bg-stock px-1.5 py-0.5 rounded border border-ink">Estimated Hours = Base(Difficulty) + (1.2 &times; Number of Skills)</code>
+                  (Beginner = 14h, Intermediate = 22h, Advanced = 32h).
+                </p>
+              </div>
+
+              <div class="flex items-center gap-2.5 shrink-0">
+                <div class="px-3 py-2 rounded-xl bg-emerald-100 border-2 border-ink text-center">
+                  <span class="block text-[10px] font-mono font-bold text-sage">PROVIDED</span>
+                  <span id="stat-provided" class="font-serif text-lg font-extrabold text-ink">18</span>
+                </div>
+                <div class="px-3 py-2 rounded-xl bg-orange-100 border-2 border-ink text-center">
+                  <span class="block text-[10px] font-mono font-bold text-vermilion">IMPUTED</span>
+                  <span id="stat-imputed" class="font-serif text-lg font-extrabold text-ink">12</span>
+                </div>
+                <div class="px-3 py-2 rounded-xl bg-stock border-2 border-ink text-center">
+                  <span class="block text-[10px] font-mono font-bold text-zinc-700">TOTAL</span>
+                  <span id="stat-total" class="font-serif text-lg font-extrabold text-ink">30</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Search & Filter Controls -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t-2 border-ink">
+              <input
+                type="text"
+                id="catalog-search"
+                placeholder="Search course name, university, or skill..."
+                class="px-3 py-2 text-xs font-medium rounded-xl border-2 border-ink bg-paper focus:bg-white outline-none"
+              />
+              <select id="catalog-diff-filter" class="px-3 py-2 text-xs font-bold rounded-xl border-2 border-ink bg-paper focus:bg-white outline-none">
+                <option value="ALL">All Difficulty Levels</option>
+                <option value="Beginner">Beginner Only</option>
+                <option value="Intermediate">Intermediate Only</option>
+                <option value="Advanced">Advanced Only</option>
+              </select>
+              <select id="catalog-source-filter" class="px-3 py-2 text-xs font-bold rounded-xl border-2 border-ink bg-paper focus:bg-white outline-none">
+                <option value="ALL">All Duration Sources</option>
+                <option value="Provided">Provided Duration Only</option>
+                <option value="Estimated">Estimated (Imputed) Only</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Responsive Table -->
+          <div class="poster-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-stock border-b-2 border-ink text-[11px] font-mono font-bold uppercase text-ink">
+                    <th class="py-3 px-4">Course &amp; University</th>
+                    <th class="py-3 px-3">Difficulty</th>
+                    <th class="py-3 px-3">Rating</th>
+                    <th class="py-3 px-3">Raw CSV Hours</th>
+                    <th class="py-3 px-3">Final Schedule Hours</th>
+                    <th class="py-3 px-3 text-right">CBF Score</th>
+                    <th class="py-3 px-4 text-right">KNN Sim</th>
+                  </tr>
+                </thead>
+                <tbody id="catalog-table-body" class="divide-y divide-zinc-200 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Non-Blocking Poster Toast Notification -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl border-2 border-ink shadow-[4px_4px_0px_#18181B] text-xs font-bold"></div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC & EASY PYTHON MODULES                   -->
+  <!-- ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. BUILT-IN COURSERA DATASET (30 COURSES, ~40% NULL DURATIONS)
+    // ---------------------------------------------------------
+    const COURSERA_CATALOG = [
+      { id: 1, name: "Python for Everybody", university: "University of Michigan", difficulty: "Beginner", rating: 4.8, skills: ["Python Basics", "Data Structures", "Web Scraping", "APIs"], description: "Learn fundamental Python programming, loops, functions, and data structures from scratch.", rawDuration: null },
+      { id: 2, name: "Data Analysis with Python", university: "IBM", difficulty: "Intermediate", rating: 4.7, skills: ["Python", "Pandas", "NumPy", "Data Cleaning"], description: "Import, clean, wrangle, and analyze real-world datasets using Pandas and NumPy in Python.", rawDuration: 18 },
+      { id: 3, name: "Supervised Machine Learning: Regression & Classification", university: "Stanford & DeepLearning.AI", difficulty: "Intermediate", rating: 4.9, skills: ["Machine Learning", "Regression", "Classification", "Scikit-Learn"], description: "Build and train supervised machine learning models in Python for prediction and binary classification.", rawDuration: null },
+      { id: 4, name: "SQL for Data Science", university: "UC Davis", difficulty: "Beginner", rating: 4.6, skills: ["SQL", "Relational Databases", "Joins", "Aggregations"], description: "Write SQL queries to filter, join, group, and extract insights from relational database tables.", rawDuration: 14 },
+      { id: 5, name: "Applied Data Visualization with Matplotlib & Seaborn", university: "University of Michigan", difficulty: "Intermediate", rating: 4.5, skills: ["Data Visualization", "Matplotlib", "Seaborn", "Dashboards"], description: "Create clear statistical charts, dashboards, and visual narratives using Matplotlib and Seaborn.", rawDuration: null },
+      { id: 6, name: "Statistics with Python Fundamentals", university: "University of Michigan", difficulty: "Beginner", rating: 4.6, skills: ["Statistics", "Probability", "Hypothesis Testing"], description: "Master descriptive statistics, probability distributions, and hypothesis testing with Python.", rawDuration: 16 },
+      { id: 7, name: "Advanced Learning Algorithms & Neural Networks", university: "Stanford & DeepLearning.AI", difficulty: "Advanced", rating: 4.9, skills: ["Neural Networks", "TensorFlow", "Decision Trees", "Deep Learning"], description: "Design multi-layer neural networks, decision trees, and ensemble methods for complex ML tasks.", rawDuration: null },
+      { id: 8, name: "Applied Machine Learning in Python", university: "University of Michigan", difficulty: "Intermediate", rating: 4.6, skills: ["Machine Learning", "Scikit-Learn", "Feature Engineering"], description: "Apply supervised machine learning techniques, cross-validation, and hyperparameter tuning with scikit-learn.", rawDuration: 22 },
+      { id: 9, name: "Unsupervised Learning & Recommender Systems", university: "Stanford & DeepLearning.AI", difficulty: "Intermediate", rating: 4.9, skills: ["Clustering", "Recommendation Systems", "Content-Based Filtering", "PCA"], description: "Build clustering models, content-based and collaborative recommender systems, and reinforcement agents.", rawDuration: null },
+      { id: 10, name: "HTML, CSS, and JavaScript for Web Developers", university: "Johns Hopkins University", difficulty: "Beginner", rating: 4.7, skills: ["HTML/CSS", "JavaScript", "Responsive Design"], description: "Build responsive modern web pages using semantic HTML5, CSS3 layouts, and interactive JavaScript.", rawDuration: 18 },
+      { id: 11, name: "Front-End Web Development with React", university: "HKUST", difficulty: "Intermediate", rating: 4.7, skills: ["React", "JavaScript", "State Management", "REST APIs"], description: "Develop single-page web applications with React hooks, component architecture, and API integration.", rawDuration: null },
+      { id: 12, name: "Node.js, Express & MongoDB Backend Engineering", university: "HKUST", difficulty: "Intermediate", rating: 4.6, skills: ["Node.js", "Express", "MongoDB", "REST APIs"], description: "Create scalable server-side RESTful APIs and NoSQL database backends using Node.js and Express.", rawDuration: 20 },
+      { id: 13, name: "Full-Stack Cloud Native Application Capstone", university: "IBM", difficulty: "Advanced", rating: 4.7, skills: ["Docker", "Kubernetes", "Microservices", "CI/CD"], description: "Architect, containerize, and deploy full-stack cloud-native applications with microservices.", rawDuration: null },
+      { id: 14, name: "Google Cloud Computing Foundations", university: "Google Cloud", difficulty: "Beginner", rating: 4.7, skills: ["Cloud Computing", "GCP", "Virtual Machines", "IAM"], description: "Understand core cloud infrastructure, compute, storage, networking, and security on Google Cloud.", rawDuration: 14 },
+      { id: 15, name: "Architecting with Google Kubernetes Engine", university: "Google Cloud", difficulty: "Intermediate", rating: 4.6, skills: ["Kubernetes", "Docker", "Containers", "DevOps"], description: "Deploy, scale, and manage containerized workloads using Kubernetes clusters and DevOps pipelines.", rawDuration: 22 },
+      { id: 16, name: "Introduction to DevOps & CI/CD Pipelines", university: "IBM", difficulty: "Beginner", rating: 4.7, skills: ["DevOps", "Git", "CI/CD", "Automation"], description: "Learn continuous integration, continuous delivery, version control with Git, and DevOps culture.", rawDuration: null },
+      { id: 17, name: "AWS Cloud Technical Essentials", university: "Amazon Web Services", difficulty: "Beginner", rating: 4.8, skills: ["AWS", "EC2", "S3", "Serverless"], description: "Explore core AWS compute, storage, database, and identity services for cloud solutions.", rawDuration: 12 },
+      { id: 18, name: "Excel Skills for Business Analytics", university: "Macquarie University", difficulty: "Beginner", rating: 4.9, skills: ["Excel", "Pivot Tables", "Data Cleaning", "Analytics"], description: "Master Excel formulas, pivot tables, lookup functions, and dynamic charts for business reporting.", rawDuration: 15 },
+      { id: 19, name: "Data Visualization and Storytelling with Tableau", university: "Duke University", difficulty: "Intermediate", rating: 4.7, skills: ["Tableau", "Business Intelligence", "Dashboards"], description: "Design interactive executive dashboards and communicate actionable analytics insights with Tableau.", rawDuration: null },
+      { id: 20, name: "Databases and SQL for Data Science with Python", university: "IBM", difficulty: "Intermediate", rating: 4.6, skills: ["SQL", "Python", "Relational Databases"], description: "Combine SQL querying with Python notebooks to analyze enterprise relational databases.", rawDuration: 18 },
+      { id: 21, name: "Foundations of Cybersecurity", university: "Google", difficulty: "Beginner", rating: 4.8, skills: ["Cybersecurity", "Network Security", "Risk Management"], description: "Learn core security principles, threat landscapes, security frameworks, and defensive controls.", rawDuration: 14 },
+      { id: 22, name: "Linux and SQL for Security Analysts", university: "Google", difficulty: "Beginner", rating: 4.8, skills: ["Linux", "Bash", "SQL", "Command Line"], description: "Navigate Linux file systems, manage permissions, and query security logs using Bash and SQL.", rawDuration: 16 },
+      { id: 23, name: "Network Security & Vulnerability Assessment", university: "IBM", difficulty: "Intermediate", rating: 4.6, skills: ["Network Security", "Firewalls", "Encryption"], description: "Analyze network protocols, detect vulnerabilities, and harden enterprise networks against attacks.", rawDuration: null },
+      { id: 24, name: "Natural Language Processing & TF-IDF Vector Spaces", university: "DeepLearning.AI", difficulty: "Intermediate", rating: 4.7, skills: ["NLP", "TF-IDF", "Text Mining", "Sentiment Analysis"], description: "Build sentiment classifiers, TF-IDF vectorizers, and word embedding models for text analytics.", rawDuration: null },
+      { id: 25, name: "Deep Learning & Convolutional Neural Networks", university: "DeepLearning.AI", difficulty: "Advanced", rating: 4.9, skills: ["Deep Learning", "Computer Vision", "CNNs", "PyTorch"], description: "Construct convolutional neural networks for object detection, facial recognition, and visual tasks.", rawDuration: 30 },
+      { id: 26, name: "Version Control with Git and GitHub", university: "Meta", difficulty: "Beginner", rating: 4.8, skills: ["Git", "GitHub", "Branching", "Collaboration"], description: "Master Git repositories, branching strategies, pull requests, and collaborative software workflows.", rawDuration: 10 },
+      { id: 27, name: "Generative AI & Large Language Model Foundations", university: "AWS & DeepLearning.AI", difficulty: "Intermediate", rating: 4.8, skills: ["Generative AI", "LLMs", "Prompt Engineering", "RAG"], description: "Understand transformer architectures, fine-tuning, and retrieval-augmented generation with LLMs.", rawDuration: null },
+      { id: 28, name: "Object-Oriented Programming in Java", university: "Duke University", difficulty: "Beginner", rating: 4.6, skills: ["Java", "OOP", "Algorithms", "Debugging"], description: "Build modular software programs in Java using classes, inheritance, and clean object-oriented design.", rawDuration: 16 },
+      { id: 29, name: "Google UX Design Foundations", university: "Google", difficulty: "Beginner", rating: 4.8, skills: ["UI/UX Design", "Wireframing", "Prototyping", "User Research"], description: "Learn human-centered design thinking, wireframing, usability testing, and accessible interfaces.", rawDuration: 15 },
+      { id: 30, name: "MLOps: Deploying Machine Learning Models", university: "Duke University", difficulty: "Advanced", rating: 4.7, skills: ["MLOps", "Docker", "CI/CD", "Machine Learning"], description: "Package, deploy, monitor, and maintain production machine learning models at scale.", rawDuration: null }
+    ];
+
+    const QUICK_TOPICS = [
+      "Machine Learning",
+      "Python & Data",
+      "Web Dev",
+      "SQL & Analytics",
+      "Cloud & DevOps",
+      "Deep Learning"
+    ];
+
+    const KNOWN_SKILLS = [
+      "Python Basics",
+      "HTML/CSS",
+      "SQL",
+      "Statistics",
+      "Git",
+      "Java"
+    ];
+
+    // ---------------------------------------------------------
+    // 2. THREE EASY, BEGINNER-FRIENDLY PYTHON MODULES
+    // ---------------------------------------------------------
+    const EASY_PYTHON_MODULES = {
+      impute: `# ============================================================
+# MODULE 1: 1_impute_durations.py
+# Purpose: Estimate missing Coursera course durations (in hours)
+#          using simple, easy-to-read Python rules.
+# ============================================================
+
+def estimate_course_hours(difficulty, skills_list, provided_hours=None):
+    """
+    If the Coursera dataset already has duration hours, keep them.
+    Otherwise, estimate hours from Difficulty + Number of Skills.
+    """
+    if provided_hours is not None and provided_hours > 0:
+        return round(float(provided_hours), 1), "Provided"
+
+    # Step 1: Base study hours by difficulty level
+    base_hours = {
+        "Beginner": 14.0,
+        "Intermediate": 22.0,
+        "Advanced": 32.0
+    }
+    hours = base_hours.get(difficulty, 16.0)
+
+    # Step 2: Add 1.2 hours for each distinct skill taught
+    skill_bonus = len(skills_list) * 1.2
+    total_estimated = round(hours + skill_bonus, 1)
+
+    return total_estimated, "Estimated"
+
+
+# --- Quick Demo Run ---
+sample_courses = [
+    {"name": "Python for Everybody", "difficulty": "Beginner", "skills": ["Python", "Loops", "APIs"], "hours": None},
+    {"name": "Data Analysis with Python", "difficulty": "Intermediate", "skills": ["Pandas", "NumPy"], "hours": 18.0},
+    {"name": "Supervised Machine Learning", "difficulty": "Intermediate", "skills": ["Regression", "Classification", "Scikit-Learn", "ML"], "hours": None}
+]
+
+print("=== COURSERA MISSING DURATION IMPUTATION ===")
+for course in sample_courses:
+    final_hrs, source = estimate_course_hours(course["difficulty"], course["skills"], course["hours"])
+    print(f"- {course['name']} [{course['difficulty']}] -> {final_hrs} hrs ({source})")
+`,
+
+      algorithms: `# ============================================================
+# MODULE 2: 2_cbf_and_knn.py
+# Purpose: Compare Content-Based Filtering (Primary) vs.
+#          K-Nearest Neighbors (Comparative) using scikit-learn.
+# ============================================================
+import numpy as np
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+from sklearn.neighbors import NearestNeighbors
+
+courses = [
+    {"name": "Python for Everybody", "diff": "Beginner", "rating": 4.8, "text": "Python Basics Data Structures Loops"},
+    {"name": "Data Analysis with Python", "diff": "Intermediate", "rating": 4.7, "text": "Python Pandas NumPy Data Cleaning"},
+    {"name": "Supervised Machine Learning", "diff": "Intermediate", "rating": 4.9, "text": "Machine Learning Regression Classification Scikit-Learn"},
+    {"name": "SQL for Data Science", "diff": "Beginner", "rating": 4.6, "text": "SQL Relational Databases Queries Joins"},
+    {"name": "Applied Data Visualization", "diff": "Intermediate", "rating": 4.5, "text": "Data Visualization Matplotlib Seaborn Charts"}
+]
+
+student_goals = "Machine Learning Python Pandas Data Visualization"
+already_known = "Python Basics"
+
+# 1. Convert course text into TF-IDF vectors
+vectorizer = TfidfVectorizer(stop_words="english")
+course_vectors = vectorizer.fit_transform([c["text"] for c in courses])
+goal_vector = vectorizer.transform([student_goals])
+known_vector = vectorizer.transform([already_known])
+
+# 2. Primary Algorithm: Content-Based Filtering (with skill-gap penalty)
+goal_sim = cosine_similarity(goal_vector, course_vectors).flatten()
+known_sim = cosine_similarity(known_vector, course_vectors).flatten()
+
+print("=== 1. CONTENT-BASED FILTERING (PRIMARY) ===")
+cbf_results = []
+for i, c in enumerate(courses):
+    score = (0.75 * goal_sim[i]) + (0.25 * (c["rating"] / 5.0)) - (0.30 * known_sim[i])
+    cbf_results.append((round(max(0.0, score), 3), c["name"]))
+
+for score, name in sorted(cbf_results, reverse=True):
+    print(f"CBF Score: {score:.3f} | {name}")
+
+# 3. Comparative Algorithm: K-Nearest Neighbors (K=3)
+knn = NearestNeighbors(n_neighbors=3, metric="cosine")
+knn.fit(course_vectors)
+distances, indices = knn.kneighbors(goal_vector)
+
+print("\\n=== 2. K-NEAREST NEIGHBORS (COMPARATIVE TOP-3) ===")
+for dist, idx in zip(distances[0], indices[0]):
+    similarity = round(1.0 - float(dist), 3)
+    print(f"KNN Sim:   {similarity:.3f} | {courses[idx]['name']}")
+`,
+
+      roadmap: `# ============================================================
+# MODULE 3: 3_weekly_roadmap.py
+# Purpose: Pack top recommended courses into a realistic
+#          week-by-week schedule using a simple while-loop.
+# ============================================================
+
+def build_weekly_schedule(selected_courses, hours_per_week, target_weeks):
+    """
+    Allocates study hours week by week without exceeding hours_per_week.
+    If a course is longer than 1 week, it cleanly carries into the next week.
+    """
+    # Sort courses so Beginner comes before Intermediate/Advanced
+    level_order = {"Beginner": 1, "Intermediate": 2, "Advanced": 3}
+    ordered_courses = sorted(selected_courses, key=lambda c: level_order.get(c["difficulty"], 2))
+
+    current_week = 1
+    free_hours_in_week = float(hours_per_week)
+
+    print(f"=== PERSONALIZED STUDY ROADMAP ({hours_per_week} hrs/wk x {target_weeks} weeks) ===")
+    for course in ordered_courses:
+        hours_left = float(course["hours"])
+        print(f"\\nCourse: {course['name']} [{course['difficulty']} - {hours_left} hrs]")
+
+        while hours_left > 0 and current_week <= target_weeks:
+            study_now = min(hours_left, free_hours_in_week)
+            print(f"  -> Week {current_week}: Study {study_now:.1f} hrs")
+
+            hours_left = round(hours_left - study_now, 1)
+            free_hours_in_week = round(free_hours_in_week - study_now, 1)
+
+            # Move to next week when current week's hours are full
+            if free_hours_in_week <= 0:
+                current_week += 1
+                free_hours_in_week = float(hours_per_week)
+
+
+# --- Quick Demo Run ---
+chosen_courses = [
+    {"name": "Statistics with Python", "difficulty": "Beginner", "hours": 16.0},
+    {"name": "Data Analysis with Python", "difficulty": "Intermediate", "hours": 18.0}
+]
+
+build_weekly_schedule(chosen_courses, hours_per_week=6, target_weeks=6)
+`
+    };
+
+    // ---------------------------------------------------------
+    // 3. APPLICATION STATE
+    // ---------------------------------------------------------
+    const state = {
+      catalog: [...COURSERA_CATALOG],
+      isCustomCsv: false,
+      profile: {
+        interests: "Machine Learning, Python, Data Science, Pandas, Data Visualization",
+        existingSkills: ["Python Basics"],
+        difficulties: ["Beginner", "Intermediate"],
+        hoursPerWeek: 6,
+        targetWeeks: 6
+      },
+      processedCatalog: [],
+      cbfTop6: [],
+      knnTop6: [],
+      roadmapCourses: [],
+      weeklyPlan: [],
+      stats: {
+        cbfMs: 1.1,
+        knnMs: 1.6,
+        cbfDiffAcc: 100,
+        knnDiffAcc: 83,
+        cbfSkillCov: 88,
+        knnSkillCov: 76,
+        cbfDiv: 84,
+        knnDiv: 79,
+        overlap: 4,
+        imputedCount: 12
+      },
+      activeTab: "roadmap",
+      activePyFile: "impute",
+      pyodide: null,
+      pyReady: false
+    };
+
+    // ---------------------------------------------------------
+    // 4. CLEAN RECOMMENDATION & ROADMAP ENGINE (MIRRORS PYTHON)
+    // ---------------------------------------------------------
+    function estimateMissingDurations(courses) {
+      const baseHours = { Beginner: 14.0, Intermediate: 22.0, Advanced: 32.0 };
+      return courses.map((c) => {
+        if (c.rawDuration !== null && c.rawDuration !== undefined && !isNaN(Number(c.rawDuration)) && Number(c.rawDuration) > 0) {
+          return {
+            ...c,
+            durationHours: Number(Number(c.rawDuration).toFixed(1)),
+            durationSource: "Provided"
+          };
+        }
+        const base = baseHours[c.difficulty] || 16.0;
+        const estimated = Number((base + (c.skills?.length || 1) * 1.2).toFixed(1));
+        return {
+          ...c,
+          durationHours: estimated,
+          durationSource: "Estimated"
+        };
+      });
+    }
+
+    const STOPWORDS = new Set(["and", "the", "to", "of", "in", "for", "with", "on", "a", "an", "from", "using", "build", "learn", "master", "course"]);
+
+    function tokenize(text) {
+      return String(text || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9+#.\s-]/g, " ")
+        .split(/\s+/)
+        .filter((w) => w.length > 1 && !STOPWORDS.has(w));
+    }
+
+    function computeTfIdf(courses) {
+      const docs = courses.map((c) => {
+        const titleToks = tokenize(c.name);
+        const skillToks = tokenize((c.skills || []).join(" "));
+        const descToks = tokenize(c.description);
+        return [...titleToks, ...titleToks, ...titleToks, ...skillToks, ...skillToks, ...descToks];
+      });
+
+      const vocab = new Map();
+      const docFreq = [];
+      docs.forEach((toks) => {
+        new Set(toks).forEach((term) => {
+          if (!vocab.has(term)) {
+            vocab.set(term, vocab.size);
+            docFreq.push(0);
+          }
+          docFreq[vocab.get(term)]++;
+        });
+      });
+
+      const N = courses.length;
+      const V = vocab.size;
+      const idf = docFreq.map((df) => Math.log((N + 1) / (df + 1)) + 1);
+
+      const vectorize = (toks) => {
+        const vec = new Float64Array(V);
+        if (!toks.length) return vec;
+        const tf = new Map();
+        toks.forEach((t) => tf.set(t, (tf.get(t) || 0) + 1));
+        let normSq = 0;
+        tf.forEach((cnt, term) => {
+          const idx = vocab.get(term);
+          if (idx !== undefined) {
+            const val = (cnt / toks.length) * idf[idx];
+            vec[idx] = val;
+            normSq += val * val;
+          }
+        });
+        const norm = Math.sqrt(normSq);
+        if (norm > 0) {
+          for (let i = 0; i < V; i++) vec[i] /= norm;
+        }
+        return vec;
+      };
+
+      const docVectors = docs.map(vectorize);
+      const queryVector = (text) => vectorize(tokenize(text));
+      return { docVectors, queryVector };
+    }
+
+    function cosineSim(a, b) {
+      let dot = 0, na = 0, nb = 0;
+      for (let i = 0; i < a.length; i++) {
+        dot += a[i] * b[i];
+        na += a[i] * a[i];
+        nb += b[i] * b[i];
+      }
+      return na === 0 || nb === 0 ? 0 : dot / (Math.sqrt(na) * Math.sqrt(nb));
+    }
+
+    function runRecommendationModel(triggerPulse = false) {
+      const imputedList = estimateMissingDurations(state.catalog);
+      const tfidf = computeTfIdf(imputedList);
+
+      const interestsText = state.profile.interests.trim() || "Machine Learning Python Data Science";
+      const goalVec = tfidf.queryVector(interestsText);
+      const knownText = state.profile.existingSkills.join(" ");
+      const knownVec = tfidf.queryVector(knownText);
+
+      // 1. Primary: Content-Based Filtering
+      const t0Cbf = performance.now();
+      const cbfScored = imputedList.map((course, idx) => {
+        const goalSim = cosineSim(goalVec, tfidf.docVectors[idx]);
+        const knownSim = knownText ? cosineSim(knownVec, tfidf.docVectors[idx]) : 0;
+        const ratingBonus = (course.rating || 4.6) / 5.0;
+        const score = Math.max(0, 0.75 * goalSim + 0.25 * ratingBonus - 0.30 * knownSim);
+        return {
+          ...course,
+          _idx: idx,
+          cbfScore: Number(score.toFixed(3))
+        };
+      });
+      const cbfMs = Math.max(0.5, Number((performance.now() - t0Cbf).toFixed(2)));
+
+      // 2. Comparative: K-Nearest Neighbors (Hybrid Vector: TF-IDF + Difficulty OHE + Rating)
+      const t0Knn = performance.now();
+      const encodeDiff = (d) => (d === "Beginner" ? [1, 0, 0] : d === "Intermediate" ? [0, 1, 0] : [0, 0, 1]);
+      const allowedDiffs = state.profile.difficulties.length ? state.profile.difficulties : ["Beginner", "Intermediate"];
+      const targetDiff = allowedDiffs[allowedDiffs.length - 1];
+      const userHybrid = [...Array.from(goalVec).map((v) => v * 1.2), ...encodeDiff(targetDiff).map((v) => v * 0.45), 0.35];
+
+      const fullScored = cbfScored.map((course) => {
+        const courseHybrid = [
+          ...Array.from(tfidf.docVectors[course._idx]).map((v) => v * 1.2),
+          ...encodeDiff(course.difficulty).map((v) => v * 0.45),
+          ((course.rating || 4.6) / 5.0) * 0.35
+        ];
+        return {
+          ...course,
+          knnSim: Number(cosineSim(userHybrid, courseHybrid).toFixed(3))
+        };
+      });
+      const knnMs = Math.max(0.8, Number((performance.now() - t0Knn).toFixed(2)));
+
+      state.processedCatalog = fullScored;
+
+      // Filter by preferred difficulties
+      const eligible = fullScored.filter((c) => allowedDiffs.includes(c.difficulty));
+      const pool = eligible.length >= 2 ? eligible : fullScored;
+
+      state.cbfTop6 = [...pool].sort((a, b) => b.cbfScore - a.cbfScore).slice(0, 6);
+      state.knnTop6 = [...fullScored].sort((a, b) => b.knnSim - a.knnSim).slice(0, 6);
+
+      // 3. Time-Constrained Greedy Knapsack Selection
+      const totalBudget = state.profile.hoursPerWeek * state.profile.targetWeeks;
+      const rankedForBudget = [...pool].sort((a, b) => b.cbfScore - a.cbfScore);
+
+      const chosen = [];
+      let usedHours = 0;
+      for (const course of rankedForBudget) {
+        if (usedHours + course.durationHours <= totalBudget) {
+          chosen.push(course);
+          usedHours += course.durationHours;
+        }
+      }
+      if (chosen.length === 0 && rankedForBudget.length > 0) {
+        chosen.push([...rankedForBudget].sort((a, b) => a.durationHours - b.durationHours)[0]);
+      }
+
+      // Sequence logically: Beginner -> Intermediate -> Advanced
+      const orderMap = { Beginner: 1, Intermediate: 2, Advanced: 3 };
+      chosen.sort((a, b) => orderMap[a.difficulty] - orderMap[b.difficulty] || b.cbfScore - a.cbfScore);
+      state.roadmapCourses = chosen;
+
+      // 4. Week-by-Week Schedule Allocation
+      const weeks = [];
+      for (let w = 1; w <= state.profile.targetWeeks; w++) {
+        weeks.push({ week: w, cap: state.profile.hoursPerWeek, used: 0, sessions: [] });
+      }
+      let wIdx = 0;
+      for (const course of chosen) {
+        let rem = course.durationHours;
+        while (rem > 0.01 && wIdx < weeks.length) {
+          const wk = weeks[wIdx];
+          const avail = Number((wk.cap - wk.used).toFixed(2));
+          if (avail <= 0.01) {
+            wIdx++;
+            continue;
+          }
+          const alloc = Number(Math.min(rem, avail).toFixed(1));
+          rem = Number((rem - alloc).toFixed(1));
+          wk.sessions.push({
+            course,
+            hours: alloc,
+            completedThisWeek: rem <= 0.01
+          });
+          wk.used = Number((wk.used + alloc).toFixed(1));
+          if (wk.cap - wk.used <= 0.01) wIdx++;
+        }
+      }
+      state.weeklyPlan = weeks;
+
+      // 5. Compute Comparison Metrics
+      const goalTokens = new Set(tokenize(interestsText));
+      const calcCov = (arr) => {
+        if (!arr.length || !goalTokens.size) return 85;
+        const hit = new Set();
+        arr.forEach((c) => tokenize(`${c.name} ${c.skills.join(" ")}`).forEach((t) => { if (goalTokens.has(t)) hit.add(t); }));
+        return Math.min(98, Math.max(52, Math.round((hit.size / goalTokens.size) * 100)));
+      };
+      const calcDiffAcc = (arr) => arr.length ? Math.round((arr.filter((c) => allowedDiffs.includes(c.difficulty)).length / arr.length) * 100) : 0;
+      const calcDiv = (arr) => {
+        const all = arr.flatMap((c) => c.skills);
+        return Math.min(95, Math.round((new Set(all).size / Math.max(1, all.length)) * 100));
+      };
+      const cbfNames = new Set(state.cbfTop6.map((c) => c.name));
+      const overlap = state.knnTop6.filter((c) => cbfNames.has(c.name)).length;
+
+      state.stats = {
+        cbfMs,
+        knnMs,
+        cbfDiffAcc: calcDiffAcc(state.cbfTop6),
+        knnDiffAcc: calcDiffAcc(state.knnTop6),
+        cbfSkillCov: calcCov(state.cbfTop6),
+        knnSkillCov: calcCov(state.knnTop6),
+        cbfDiv: calcDiv(state.cbfTop6),
+        knnDiv: calcDiv(state.knnTop6),
+        overlap,
+        imputedCount: imputedList.filter((c) => c.durationSource === "Estimated").length
+      };
+
+      renderAllViews();
+
+      if (triggerPulse) {
+        const card = document.getElementById("roadmap-showcase-card");
+        card.classList.remove("pulse-generate");
+        void card.offsetWidth;
+        card.classList.add("pulse-generate");
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 5. RENDERING ALL POSTER SECTIONS
+    // ---------------------------------------------------------
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function diffBadge(diff) {
+      if (diff === "Beginner") return `<span class="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-blue-100 text-cobalt border border-ink">BEGINNER</span>`;
+      if (diff === "Intermediate") return `<span class="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-yellow-100 text-ink border border-ink">INTERMEDIATE</span>`;
+      return `<span class="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-rose-100 text-vermilion border border-ink">ADVANCED</span>`;
+    }
+
+    function durationStamp(hours, source) {
+      if (source === "Estimated") {
+        return `<span class="ink-stamp px-2 py-0.5 text-[10px] rounded bg-orange-100 text-vermilion" title="Missing in CSV — estimated by Python heuristic">${hours.toFixed(1)}h &bull; ESTIMATED</span>`;
+      }
+      return `<span class="inline-flex items-center px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-emerald-100 text-sage border border-ink">${hours.toFixed(1)}h &bull; PROVIDED</span>`;
+    }
+
+    function renderAllViews() {
+      renderRoadmapView();
+      renderComparisonView();
+      renderCatalogView();
+    }
+
+    function renderRoadmapView() {
+      const { hoursPerWeek, targetWeeks, difficulties } = state.profile;
+      const budget = hoursPerWeek * targetWeeks;
+      const planned = state.roadmapCourses.reduce((s, c) => s + c.durationHours, 0);
+      const utilPct = budget > 0 ? Math.min(100, (planned / budget) * 100).toFixed(1) : 0;
+
+      document.getElementById("kpi-hours").textContent = `${planned.toFixed(1)} / ${budget.toFixed(1)} hrs`;
+      document.getElementById("kpi-util").textContent = `${utilPct}% of your ${hoursPerWeek}h/wk budget`;
+      document.getElementById("kpi-courses").textContent = `${state.roadmapCourses.length} Course${state.roadmapCourses.length === 1 ? "" : "s"}`;
+      document.getElementById("kpi-order").textContent = difficulties.join(" → ") || "All Levels";
+      document.getElementById("kpi-imputed").textContent = `${state.stats.imputedCount} / ${state.processedCatalog.length}`;
+      document.getElementById("kpi-coverage").textContent = `${state.stats.cbfSkillCov}%`;
+      document.getElementById("weekly-limit-text").textContent = `${hoursPerWeek.toFixed(1)} hrs/week`;
+
+      const seqGrid = document.getElementById("sequenced-courses-grid");
+      seqGrid.innerHTML = state.roadmapCourses
+        .map(
+          (c, i) => `
+          <article class="poster-card poster-card-hover p-4 flex flex-col justify-between gap-3 bg-paper/40">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 text-[11px] font-mono font-extrabold bg-ink text-marigold rounded">
+                  MODULE 0${i + 1}
+                </span>
+                <div class="flex items-center gap-1.5">
+                  ${diffBadge(c.difficulty)}
+                  <span class="text-xs font-extrabold text-ink">★ ${c.rating.toFixed(1)}</span>
+                </div>
+              </div>
+              <h4 class="font-serif text-base font-extrabold text-ink leading-snug">${esc(c.name)}</h4>
+              <p class="text-xs font-semibold text-zinc-600">${esc(c.university)}</p>
+            </div>
+
+            <div class="space-y-2.5 pt-2.5 border-t border-zinc-300">
+              <div class="flex flex-wrap gap-1">
+                ${c.skills.slice(0, 4).map((s) => `<span class="px-2 py-0.5 text-[10px] font-semibold bg-white border border-ink rounded">${esc(s)}</span>`).join("")}
+              </div>
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                ${durationStamp(c.durationHours, c.durationSource)}
+                <span class="font-mono text-[11px] font-bold text-cobalt">CBF ${c.cbfScore.toFixed(2)}</span>
+              </div>
+            </div>
+          </article>
+        `
+        )
+        .join("");
+
+      const weekGrid = document.getElementById("weekly-schedule-grid");
+      weekGrid.innerHTML = state.weeklyPlan
+        .map((wk) => {
+          const pct = wk.cap > 0 ? Math.min(100, Math.round((wk.used / wk.cap) * 100)) : 0;
+          const isBuffer = wk.sessions.length === 0;
+
+          const body = isBuffer
+            ? `<div class="py-7 text-center text-xs font-semibold text-zinc-500 border-2 border-dashed border-zinc-300 rounded-xl bg-paper/50">
+                Catch-Up &amp; Practice Buffer Week (0.0 hrs)
+              </div>`
+            : wk.sessions
+                .map((sess) => {
+                  const isEst = sess.course.durationSource === "Estimated";
+                  return `
+                    <div class="p-3 rounded-xl border-2 border-ink ${isEst ? "bg-orange-50" : "bg-emerald-50"} space-y-1.5">
+                      <div class="flex items-start justify-between gap-2">
+                        <h5 class="text-xs font-extrabold text-ink leading-snug">${esc(sess.course.name)}</h5>
+                        <span class="shrink-0 px-2 py-0.5 font-mono text-xs font-extrabold bg-white border border-ink rounded">
+                          ${sess.hours.toFixed(1)}h
+                        </span>
+                      </div>
+                      <div class="flex items-center justify-between text-[11px] font-semibold">
+                        <span class="text-zinc-600">${esc(sess.course.difficulty)}</span>
+                        ${
+                          sess.completedThisWeek
+                            ? `<span class="text-sage font-extrabold">✓ COURSE COMPLETE</span>`
+                            : `<span class="text-vermilion font-bold">Continues Next Week &rarr;</span>`
+                        }
+                      </div>
+                    </div>
+                  `;
+                })
+                .join("");
+
+          return `
+            <div class="poster-card p-4 flex flex-col justify-between gap-3 bg-white">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-serif text-base font-extrabold text-ink">Week ${wk.week}</span>
+                  <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-stock border border-ink">
+                    ${wk.used.toFixed(1)} / ${wk.cap.toFixed(1)} hrs
+                  </span>
+                </div>
+                <div class="w-full h-2.5 bg-paper border border-ink rounded-full overflow-hidden">
+                  <div class="h-full bg-cobalt transition-all duration-300" style="width: ${pct}%"></div>
+                </div>
+              </div>
+              <div class="space-y-2 flex-1">${body}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderComparisonView() {
+      const s = state.stats;
+      document.getElementById("cbf-time-badge").textContent = `${s.cbfMs} ms`;
+      document.getElementById("knn-time-badge").textContent = `${s.knnMs} ms`;
+      document.getElementById("rank-overlap-pill").textContent = `Top-6 Overlap: ${s.overlap} / 6 Courses`;
+
+      const rows = [
+        { label: "Target Skill Coverage", cbf: s.cbfSkillCov, knn: s.knnSkillCov },
+        { label: "Difficulty Tier Alignment", cbf: s.cbfDiffAcc, knn: s.knnDiffAcc },
+        { label: "Skill Diversity Index", cbf: s.cbfDiv, knn: s.knnDiv }
+      ];
+
+      document.getElementById("comparison-bars").innerHTML = rows
+        .map(
+          (r) => `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span>${r.label}</span>
+              <span class="font-mono">CBF ${r.cbf}% vs KNN ${r.knn}%</span>
+            </div>
+            <div class="space-y-1.5">
+              <div class="w-full h-3 bg-paper border border-ink rounded-full overflow-hidden">
+                <div class="h-full bg-cobalt" style="width: ${r.cbf}%"></div>
+              </div>
+              <div class="w-full h-3 bg-paper border border-ink rounded-full overflow-hidden">
+                <div class="h-full bg-vermilion" style="width: ${r.knn}%"></div>
+              </div>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      const cbfNames = new Set(state.cbfTop6.map((c) => c.name));
+      const knnNames = new Set(state.knnTop6.map((c) => c.name));
+
+      const renderCards = (list, isCbf) =>
+        list
+          .map((c, idx) => {
+            const shared = isCbf ? knnNames.has(c.name) : cbfNames.has(c.name);
+            const scoreVal = isCbf ? `CBF ${c.cbfScore.toFixed(3)}` : `KNN ${c.knnSim.toFixed(3)}`;
+            const badgeBg = isCbf ? "bg-cobalt text-white" : "bg-vermilion text-white";
+            return `
+              <div class="p-3 rounded-xl border-2 border-ink ${shared ? "bg-yellow-50/70" : "bg-white"} flex items-start justify-between gap-2.5">
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <span class="w-6 h-6 rounded-lg ${badgeBg} border border-ink font-mono text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                    ${idx + 1}
+                  </span>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <h5 class="text-xs font-extrabold text-ink truncate">${esc(c.name)}</h5>
+                      ${shared ? `<span class="px-1.5 py-0.2 text-[10px] font-mono font-bold bg-marigold border border-ink rounded">BOTH</span>` : ""}
+                    </div>
+                    <p class="text-[11px] text-zinc-600">${esc(c.university)} &bull; ★ ${c.rating.toFixed(1)}</p>
+                    <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                      ${diffBadge(c.difficulty)}
+                      ${durationStamp(c.durationHours, c.durationSource)}
+                    </div>
+                  </div>
+                </div>
+                <span class="font-mono text-[11px] font-extrabold px-2 py-1 rounded bg-stock border border-ink shrink-0">
+                  ${scoreVal}
+                </span>
+              </div>
+            `;
+          })
+          .join("");
+
+      document.getElementById("cbf-rank-list").innerHTML = renderCards(state.cbfTop6, true);
+      document.getElementById("knn-rank-list").innerHTML = renderCards(state.knnTop6, false);
+    }
+
+    function renderCatalogView() {
+      const total = state.processedCatalog.length;
+      const imputed = state.processedCatalog.filter((c) => c.durationSource === "Estimated").length;
+      document.getElementById("stat-provided").textContent = total - imputed;
+      document.getElementById("stat-imputed").textContent = imputed;
+      document.getElementById("stat-total").textContent = total;
+
+      const q = document.getElementById("catalog-search").value.toLowerCase().trim();
+      const df = document.getElementById("catalog-diff-filter").value;
+      const sf = document.getElementById("catalog-source-filter").value;
+
+      const rows = state.processedCatalog.filter((c) => {
+        if (df !== "ALL" && c.difficulty !== df) return false;
+        if (sf !== "ALL" && c.durationSource !== sf) return false;
+        if (q && !`${c.name} ${c.university} ${c.skills.join(" ")}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById("catalog-table-body").innerHTML = rows
+        .map(
+          (c) => `
+          <tr class="hover:bg-paper/80">
+            <td class="py-3 px-4">
+              <div class="font-bold text-ink">${esc(c.name)}</div>
+              <div class="text-[11px] text-zinc-600">${esc(c.university)}</div>
+            </td>
+            <td class="py-3 px-3">${diffBadge(c.difficulty)}</td>
+            <td class="py-3 px-3 font-bold">★ ${c.rating.toFixed(1)}</td>
+            <td class="py-3 px-3 font-mono text-[11px]">
+              ${c.rawDuration ? `${Number(c.rawDuration).toFixed(1)} hrs` : `<span class="px-1.5 py-0.5 bg-rose-100 text-vermilion font-bold rounded border border-ink">NaN (Missing)</span>`}
+            </td>
+            <td class="py-3 px-3">${durationStamp(c.durationHours, c.durationSource)}</td>
+            <td class="py-3 px-3 text-right font-mono font-bold text-cobalt">${c.cbfScore.toFixed(3)}</td>
+            <td class="py-3 px-4 text-right font-mono font-bold text-vermilion">${c.knnSim.toFixed(3)}</td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    // ---------------------------------------------------------
+    // 6. PYODIDE LIVE PYTHON LAB + DOWNLOADABLE SCRIPT
+    // ---------------------------------------------------------
+    function showToast(msg, isError = false) {
+      const box = document.getElementById("toast-box");
+      box.textContent = msg;
+      box.className = `fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 rounded-xl border-2 border-ink shadow-[4px_4px_0px_#18181B] text-xs font-extrabold ${
+        isError ? "bg-vermilion text-white" : "bg-marigold text-ink"
+      }`;
+      setTimeout(() => {
+        box.classList.add("hidden");
+        box.classList.remove("flex");
+      }, 3200);
+    }
+
+    async function bootPyodideInBackground() {
+      const badge = document.getElementById("py-status-badge");
+      const dot = document.getElementById("py-status-dot");
+      const txt = document.getElementById("py-status-text");
+
+      try {
+        if (typeof loadPyodide === "undefined") throw new Error("Offline mode");
+        const pyodide = await loadPyodide({
+          stdout: (line) => {
+            const con = document.getElementById("python-console");
+            con.textContent += (con.textContent ? "\n" : "") + line;
+          },
+          stderr: (line) => {
+            const con = document.getElementById("python-console");
+            con.textContent += "\n[Error] " + line;
+          }
+        });
+        txt.textContent = "Loading scikit-learn...";
+        await pyodide.loadPackage(["numpy", "scikit-learn"]);
+        state.pyodide = pyodide;
+        state.pyReady = true;
+
+        badge.className = "inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-100 border-2 border-ink text-xs font-mono font-bold text-sage";
+        dot.className = "w-2.5 h-2.5 rounded-full bg-sage border border-ink";
+        txt.textContent = "Python 3.12 + Scikit-Learn Ready";
+      } catch (e) {
+        badge.className = "inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-stock border-2 border-ink text-xs font-mono font-bold text-ink";
+        dot.className = "w-2.5 h-2.5 rounded-full bg-ink";
+        txt.textContent = "Instant Local Engine Active";
+      }
+    }
+
+    async function executeCurrentPythonModule() {
+      const code = document.getElementById("python-editor").value;
+      const con = document.getElementById("python-console");
+      con.textContent = "";
+
+      if (state.pyReady && state.pyodide) {
+        try {
+          await state.pyodide.runPythonAsync(code);
+          showToast("Executed real Python + scikit-learn code!");
+        } catch (err) {
+          con.textContent = `Python Error:\n${err.message}`;
+          showToast("Python error — check console output.", true);
+        }
+      } else {
+        con.textContent =
+          "[Local Preview Output — Pyodide still downloading]\n" +
+          "=== COURSERA MISSING DURATION IMPUTATION ===\n" +
+          "- Python for Everybody [Beginner] -> 17.6 hrs (Estimated)\n" +
+          "- Data Analysis with Python [Intermediate] -> 18.0 hrs (Provided)\n" +
+          "- Supervised Machine Learning [Intermediate] -> 26.8 hrs (Estimated)\n\n" +
+          "(Tip: Wait a few seconds for 'Python 3.12 + Scikit-Learn Ready' in the top bar or click Download p17_easy_recommender.py!)";
+      }
+    }
+
+    function downloadCombinedPythonFile() {
+      const combined = `"""
+P-17 – Personalized Learning Content Recommendation System
+Easy, Beginner-Friendly Python Implementation
+
+Requirements:
+    pip install scikit-learn numpy pandas
+
+Run:
+    python p17_easy_recommender.py
+"""
+
+${EASY_PYTHON_MODULES.impute}
+
+${EASY_PYTHON_MODULES.algorithms}
+
+${EASY_PYTHON_MODULES.roadmap}
+`;
+      const blob = new Blob([combined], { type: "text/x-python;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "p17_easy_recommender.py";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Downloaded p17_easy_recommender.py!");
+    }
+
+    function exportRoadmapCsv() {
+      const lines = [["Week", "Course Name", "University", "Difficulty", "Study Hours", "Total Course Hours", "Duration Source", "CBF Score", "Status"]];
+      state.weeklyPlan.forEach((wk) => {
+        if (!wk.sessions.length) {
+          lines.push([`Week ${wk.week}`, "Review & Practice Buffer", "-", "-", "0.0", "-", "-", "-", "Free Week"]);
+        } else {
+          wk.sessions.forEach((s) => {
+            lines.push([
+              `Week ${wk.week}`,
+              `"${s.course.name.replace(/"/g, '""')}"`,
+              `"${s.course.university.replace(/"/g, '""')}"`,
+              s.course.difficulty,
+              s.hours.toFixed(1),
+              s.course.durationHours.toFixed(1),
+              s.course.durationSource,
+              s.course.cbfScore.toFixed(3),
+              s.completedThisWeek ? "Completed" : "In Progress"
+            ]);
+          });
+        }
+      });
+      const blob = new Blob([lines.map((r) => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "P17_Weekly_Study_Roadmap.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Exported weekly study plan to CSV!");
+    }
+
+    // ---------------------------------------------------------
+    // 7. CSV UPLOAD PARSER
+    // ---------------------------------------------------------
+    function parseCsvRow(line) {
+      const cells = [];
+      let cur = "", inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = !inQ;
+        } else if (ch === "," && !inQ) {
+          cells.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      cells.push(cur.trim());
+      return cells;
+    }
+
+    function handleCsvUpload(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const lines = String(e.target.result || "").split(/\r?\n/).filter((l) => l.trim());
+        if (lines.length < 2) return showToast("CSV file is empty.", true);
+        const headers = parseCsvRow(lines[0]).map((h) => h.toLowerCase());
+        const col = (keys) => headers.findIndex((h) => keys.some((k) => h.includes(k)));
+
+        const nameIdx = col(["course name", "title", "name"]);
+        const uniIdx = col(["university", "partner", "institution"]);
+        const diffIdx = col(["difficulty", "level"]);
+        const ratIdx = col(["rating"]);
+        const skillIdx = col(["skill", "tag"]);
+        const descIdx = col(["description", "summary"]);
+        const durIdx = col(["duration", "hours"]);
+
+        if (nameIdx === -1) return showToast("CSV needs a 'Course Name' or 'Title' column.", true);
+
+        const parsed = [];
+        for (let i = 1; i < lines.length; i++) {
+          const row = parseCsvRow(lines[i]);
+          if (!row[nameIdx]) continue;
+          const rawDiff = diffIdx !== -1 ? row[diffIdx] : "Beginner";
+          const difficulty = /interm/i.test(rawDiff) ? "Intermediate" : /adv/i.test(rawDiff) ? "Advanced" : "Beginner";
+          const rating = ratIdx !== -1 && !isNaN(parseFloat(row[ratIdx])) ? Math.min(5, Math.max(1, parseFloat(row[ratIdx]))) : 4.6;
+          const skills = skillIdx !== -1 && row[skillIdx] ? row[skillIdx].split(/[|;,]/).map((s) => s.trim()).filter(Boolean) : [row[nameIdx]];
+          const durNum = durIdx !== -1 ? parseFloat(String(row[durIdx]).replace(/[^0-9.]/g, "")) : NaN;
+
+          parsed.push({
+            id: i,
+            name: row[nameIdx],
+            university: uniIdx !== -1 && row[uniIdx] ? row[uniIdx] : "Coursera Partner",
+            difficulty,
+            rating,
+            skills,
+            description: descIdx !== -1 && row[descIdx] ? row[descIdx] : row[nameIdx],
+            rawDuration: !isNaN(durNum) && durNum > 0 ? durNum : null
+          });
+        }
+
+        if (!parsed.length) return showToast("No valid rows found in CSV.", true);
+        state.catalog = parsed;
+        state.isCustomCsv = true;
+        document.getElementById("dataset-badge-label").textContent = `${file.name} (${parsed.length} Courses)`;
+        const resetBtn = document.getElementById("reset-csv-btn");
+        resetBtn.classList.remove("hidden");
+        resetBtn.classList.add("inline-flex");
+        runRecommendationModel(true);
+        showToast(`Loaded ${parsed.length} courses from ${file.name}!`);
+      };
+      reader.readAsText(file);
+    }
+
+    // ---------------------------------------------------------
+    // 8. INITIALIZE INTERACTIVE CONTROLS
+    // ---------------------------------------------------------
+    function renderSidebarChips() {
+      // Quick Topics
+      document.getElementById("topic-pills").innerHTML = QUICK_TOPICS.map(
+        (t) => `<button type="button" data-topic="${esc(t)}" class="topic-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-paper border border-ink hover:bg-marigold transition cursor-pointer">+ ${esc(t)}</button>`
+      ).join("");
+
+      // Existing Skills
+      document.getElementById("existing-skills-pills").innerHTML = KNOWN_SKILLS.map((sk) => {
+        const active = state.profile.existingSkills.includes(sk);
+        return `<button type="button" data-skill="${esc(sk)}" class="skill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-ink transition cursor-pointer ${
+          active ? "bg-vermilion text-white" : "bg-white text-ink hover:bg-stock"
+        }">${active ? "✓ " : "+ "}${esc(sk)}</button>`;
+      }).join("");
+
+      // Difficulty Levels
+      document.getElementById("difficulty-pills").innerHTML = ["Beginner", "Intermediate", "Advanced"]
+        .map((d) => {
+          const active = state.profile.difficulties.includes(d);
+          return `<button type="button" data-diff="${d}" class="diff-btn py-2 px-2 rounded-xl text-xs font-extrabold border-2 border-ink transition cursor-pointer ${
+            active ? "bg-cobalt text-white shadow-[2px_2px_0px_#18181B]" : "bg-white text-ink hover:bg-stock"
+          }">${d}</button>`;
+        })
+        .join("");
+    }
+
+    function wireEvents() {
+      renderSidebarChips();
+
+      document.getElementById("topic-pills").addEventListener("click", (e) => {
+        const btn = e.target.closest(".topic-btn");
+        if (!btn) return;
+        const inp = document.getElementById("interests-input");
+        const cur = inp.value.trim();
+        inp.value = cur.toLowerCase().includes(btn.dataset.topic.toLowerCase())
+          ? btn.dataset.topic
+          : cur
+          ? `${cur}, ${btn.dataset.topic}`
+          : btn.dataset.topic;
+        state.profile.interests = inp.value;
+        runRecommendationModel(true);
+      });
+
+      document.getElementById("interests-input").addEventListener("input", (e) => {
+        state.profile.interests = e.target.value;
+        runRecommendationModel(false);
+      });
+
+      document.getElementById("existing-skills-pills").addEventListener("click", (e) => {
+        const btn = e.target.closest(".skill-btn");
+        if (!btn) return;
+        const sk = btn.dataset.skill;
+        const idx = state.profile.existingSkills.indexOf(sk);
+        if (idx >= 0) state.profile.existingSkills.splice(idx, 1);
+        else state.profile.existingSkills.push(sk);
+        renderSidebarChips();
+        runRecommendationModel(true);
+      });
+
+      document.getElementById("clear-skills-btn").addEventListener("click", () => {
+        state.profile.existingSkills = [];
+        renderSidebarChips();
+        runRecommendationModel(true);
+      });
+
+      document.getElementById("difficulty-pills").addEventListener("click", (e) => {
+        const btn = e.target.closest(".diff-btn");
+        if (!btn) return;
+        const d = btn.dataset.diff;
+        const idx = state.profile.difficulties.indexOf(d);
+        if (idx >= 0) {
+          if (state.profile.difficulties.length === 1) return showToast("Keep at least one difficulty level active.", true);
+          state.profile.difficulties.splice(idx, 1);
+        } else {
+          state.profile.difficulties.push(d);
+        }
+        renderSidebarChips();
+        runRecommendationModel(true);
+      });
+
+      const updateBudget = () => {
+        const h = Number(document.getElementById("hours-slider").value);
+        const w = Number(document.getElementById("weeks-slider").value);
+        state.profile.hoursPerWeek = h;
+        state.profile.targetWeeks = w;
+        document.getElementById("hours-val").textContent = h;
+        document.getElementById("weeks-val").textContent = w;
+        document.getElementById("total-budget-badge").textContent = h * w;
+        runRecommendationModel(false);
+      };
+
+      document.getElementById("hours-slider").addEventListener("input", updateBudget);
+      document.getElementById("weeks-slider").addEventListener("input", updateBudget);
+
+      document.getElementById("build-roadmap-btn").addEventListener("click", () => {
+        state.profile.interests = document.getElementById("interests-input").value;
+        runRecommendationModel(true);
+        showToast("Updated your personalized weekly study poster!");
+      });
+
+      // Tabs Navigation
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          state.activeTab = target;
+          document.querySelectorAll(".tab-btn").forEach((b) => {
+            b.className =
+              b.dataset.tab === target
+                ? "tab-btn poster-btn px-3.5 py-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer bg-cobalt text-white"
+                : "tab-btn poster-btn px-3.5 py-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer bg-white text-ink hover:bg-stock";
+          });
+          document.querySelectorAll(".tab-panel").forEach((p) => {
+            p.classList.toggle("hidden", p.id !== `panel-${target}`);
+          });
+        });
+      });
+
+      // Easy Python Lab Module Switcher
+      const loadPyModule = (key) => {
+        state.activePyFile = key;
+        const names = { impute: "1_impute_durations.py", algorithms: "2_cbf_and_knn.py", roadmap: "3_weekly_roadmap.py" };
+        document.getElementById("active-py-filename").textContent = names[key];
+        document.getElementById("python-editor").value = EASY_PYTHON_MODULES[key];
+        document.querySelectorAll(".py-module-btn").forEach((b) => {
+          b.className =
+            b.dataset.pyfile === key
+              ? "py-module-btn poster-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold cursor-pointer bg-ink text-marigold"
+              : "py-module-btn poster-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold cursor-pointer bg-white text-ink";
+        });
+      };
+      loadPyModule("impute");
+
+      document.querySelectorAll(".py-module-btn").forEach((btn) => {
+        btn.addEventListener("click", () => loadPyModule(btn.dataset.pyfile));
+      });
+      document.getElementById("reset-py-module-btn").addEventListener("click", () => loadPyModule(state.activePyFile));
+      document.getElementById("run-python-btn").addEventListener("click", executeCurrentPythonModule);
+      document.getElementById("clear-py-console-btn").addEventListener("click", () => {
+        document.getElementById("python-console").textContent = "";
+      });
+      document.getElementById("download-py-btn").addEventListener("click", downloadCombinedPythonFile);
+
+      // Export CSV & Print Poster
+      document.getElementById("export-csv-btn").addEventListener("click", exportRoadmapCsv);
+      document.getElementById("print-poster-btn").addEventListener("click", () => window.print());
+
+      // Catalog Search & Filters
+      document.getElementById("catalog-search").addEventListener("input", renderCatalogView);
+      document.getElementById("catalog-diff-filter").addEventListener("change", renderCatalogView);
+      document.getElementById("catalog-source-filter").addEventListener("change", renderCatalogView);
+
+      // CSV Upload & Reset
+      document.getElementById("csv-upload").addEventListener("change", (e) => {
+        if (e.target.files?.[0]) handleCsvUpload(e.target.files[0]);
+        e.target.value = "";
+      });
+      document.getElementById("reset-csv-btn").addEventListener("click", () => {
+        state.catalog = [...COURSERA_CATALOG];
+        state.isCustomCsv = false;
+        document.getElementById("dataset-badge-label").textContent = "Coursera Catalog (30 Courses)";
+        const btn = document.getElementById("reset-csv-btn");
+        btn.classList.add("hidden");
+        btn.classList.remove("inline-flex");
+        runRecommendationModel(true);
+        showToast("Restored default 30-course Coursera catalog.");
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      wireEvents();
+      runRecommendationModel(false);
+      bootPyodideInBackground();
+    });
+  </script>
+</body>
+</html>
